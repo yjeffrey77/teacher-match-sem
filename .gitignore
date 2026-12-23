@@ -1,0 +1,8 @@
+# NCES data is never committed: 01_prepare_data.R downloads it
+data/*
+!data/README.md
+.Rhistory
+.RData
+.Rproj.user/
+.quarto/
+*_files/
