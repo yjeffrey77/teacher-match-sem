@@ -1,7 +1,7 @@
 ---
 title: "Do same-race teachers matter for high school STEM grades?"
 subtitle: "Structural equation models with the High School Longitudinal Study of 2009"
-author: "Jeff Yo"
+author: "Jeffrey Yo, PhD"
 format:
   html:
     toc: true

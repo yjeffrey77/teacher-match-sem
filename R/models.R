@@ -1,9 +1,27 @@
-# Model definitions and fitting helpers shared by the analysis scripts.
+################################################################################
+##
+## [ PROJ ] < Teacher Match SEM >
+## [ FILE ] < models.R >
+## [ AUTH ] < Jeffrey Yo >
+## [ INIT ] < 12/23/26 >
+##
+################################################################################
 
-suppressPackageStartupMessages({
-  library(lavaan)
-  library(dplyr)
-})
+#Goal: This file contains the model definitions and fitting functions shared by
+#the analysis scripts.
+
+################################################################################
+
+## ---------------------------
+## libraries
+## ---------------------------
+
+library(lavaan)
+library(dplyr)
+
+## -----------------------------------------------------------------------------
+## Part 1 - Define Groups and Covariates
+## -----------------------------------------------------------------------------
 
 GROUPS <- c("Asian", "Black", "Hispanic")
 
@@ -11,11 +29,15 @@ student_covariates <- c("female", "non_english", "dual_language", "age",
                         "suburb", "town", "rural", "ses")
 teacher_covariates <- c("tch_female", "tch_degree", "tch_certified", "tch_years")
 
-# One entry per model: what is measured, and how the match reaches GPA.
+## -----------------------------------------------------------------------------
+## Part 2 - Define Measurement Models
+## -----------------------------------------------------------------------------
+
+#One entry per model: what is measured, and how the match reaches GPA.
 measurement <- list(
   teacher_math = "teacher =~ math_expect + math_efficacy + math_respons",
   teacher_science = "teacher =~ sci_expect + sci_efficacy + sci_respons",
-  # Utility and interest share wording about the course, so their errors correlate.
+  #Utility and interest share wording about the course, so their errors correlate.
   student_math = "
     perceptions =~ math_identity + math_utility + math_selfeff + math_interest
     engagement  =~ belonging + school_engage + math_homework
@@ -28,19 +50,25 @@ measurement <- list(
     sci_utility ~~ sci_interest"
 )
 
+#list the subject and survey weight used by each model
 model_info <- tibble(
   model = names(measurement),
   subject = c("math", "sci", "math", "sci"),
-  # Base year to 2013 longitudinal weights that also require a teacher response
+  #Base year to 2013 longitudinal weights that also require a teacher response
   weight = c("W3W1MATHTCH", "W3W1SCITCH", "W3W1MATHTCH", "W3W1SCITCH")
 )
 
+## -----------------------------------------------------------------------------
+## Part 3 - Build and Fit Models
+## -----------------------------------------------------------------------------
+
+#name the mediators in each model
 mediators_of <- function(model) {
   if (startsWith(model, "teacher")) "teacher" else c("perceptions", "engagement")
 }
 
-# Full mediation model. Covariates are deliberately left unlabelled: in lavaan,
-# reusing a label across equations constrains those coefficients to be equal.
+#Full mediation model. Covariates are deliberately left unlabelled: in lavaan,
+#reusing a label across equations constrains those coefficients to be equal.
 build_sem <- function(model) {
   subject <- model_info$subject[model_info$model == model]
   gpa <- paste0(subject, "_gpa")
@@ -62,7 +90,7 @@ build_sem <- function(model) {
   ), collapse = "\n")
 }
 
-# Stop if a label is used for more than one regression coefficient.
+#Stop if a label is used for more than one regression coefficient.
 assert_no_shared_labels <- function(syntax) {
   pt <- lavaanify(syntax, auto = TRUE)
   labels <- pt$label[pt$op == "~" & pt$label != ""]
@@ -73,7 +101,7 @@ assert_no_shared_labels <- function(syntax) {
   invisible(syntax)
 }
 
-# FIML handles missing indicators. Cases missing a covariate are dropped.
+#FIML handles missing indicators. Cases missing a covariate are dropped.
 fit_sem <- function(model, data, weight = NULL, ...) {
   syntax <- assert_no_shared_labels(build_sem(model))
   if (!is.null(weight)) data <- data[data[[weight]] > 0, ]
@@ -81,3 +109,7 @@ fit_sem <- function(model, data, weight = NULL, ...) {
       estimator = if (is.null(weight)) "ML" else "MLR",
       sampling.weights = weight, ...)
 }
+
+## -----------------------------------------------------------------------------
+## END SCRIPT
+## -----------------------------------------------------------------------------

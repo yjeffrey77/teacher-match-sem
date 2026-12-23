@@ -13,12 +13,16 @@ complex survey weights with replicate standard errors, reproducible reporting.
 You need R 4.2 or later and [Quarto](https://quarto.org). From this folder:
 
 ```r
-install.packages(c("lavaan", "dplyr", "tidyr", "ggplot2", "knitr", "rmarkdown"))
-source("01_prepare_data.R")   # downloads the public file (about 330 MB) from NCES
+install.packages(c("EdSurvey", "lavaan", "dplyr", "tidyr", "ggplot2", "knitr",
+                   "rmarkdown"))
+source("01_prepare_data.R")   # reads HSLS:09 with EdSurvey
 source("02_measurement.R")    # CFA and invariance, under a minute
 source("03_sem.R")            # main models; the slow step, roughly 10 minutes or more
 source("04_moderation.R")     # differences by student group, about a minute
 ```
+
+`01_prepare_data.R` looks for the EdSurvey files in `C:/HSLS/2009` and downloads
+them if they are missing. To keep them elsewhere, change `hsls_dir` in that script.
 
 Then in a terminal: `quarto render report.qmd`
 
@@ -26,7 +30,7 @@ Then in a terminal: `quarto render report.qmd`
 
 | File | What it does |
 |---|---|
-| `01_prepare_data.R` | Downloads HSLS:09 and builds the analytic sample |
+| `01_prepare_data.R` | Reads HSLS:09 with EdSurvey and builds the analytic sample |
 | `02_measurement.R` | Confirmatory factor analysis and invariance tests |
 | `03_sem.R` | Mediation models, unweighted and weighted |
 | `04_moderation.R` | Tests whether paths differ by student group |
