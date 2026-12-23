@@ -1,0 +1,170 @@
+---
+title: "Do same-race teachers matter for high school STEM grades?"
+subtitle: "Structural equation models with the High School Longitudinal Study of 2009"
+author: "Jeff Yo"
+format:
+  html:
+    toc: true
+    embed-resources: true
+    code-fold: true
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+  library(knitr)
+})
+read <- function(name) read.csv(file.path("results", paste0(name, ".csv")))
+sample <- readRDS("data/analytic.rds")
+sem <- read("sem_estimates")
+fit <- read("sem_fit")
+loadings <- read("cfa_loadings")
+invariance <- read("invariance")
+moderation <- read("moderation")
+
+models <- c(teacher_math = "Teacher factors, math", teacher_science = "Teacher factors, science",
+            student_math = "Student factors, math", student_science = "Student factors, science")
+name_model <- function(x) factor(models[x], models)
+fmt_p <- function(p) ifelse(p < .001, "<.001", sprintf("%.3f", p))
+```
+
+## Question
+
+Students of color often do better with a teacher of the same race or ethnicity.
+This study asks whether that holds for 9th graders' math and science grades,
+and whether it works through **teachers** (expectations, self-efficacy, sense of
+collective responsibility) or **students** (subject perceptions, engagement).
+
+```{mermaid}
+flowchart LR
+  M["Same-race teacher"] -->|a| F["Mediator<br/>(teacher or student factors)"]
+  F -->|b| G["Math or science GPA"]
+  M -->|direct| G
+```
+
+Each model also adjusts for student sex, home language, age, SES and school
+locale, and for teacher sex, degree, certification and years of experience.
+
+## Sample
+
+`r format(nrow(sample), big.mark = ",")` Asian, Black and Hispanic students with
+transcript GPAs whose math and science teachers both reported a single race.
+Same-race matches are uncommon, which limits precision, especially by group.
+
+```{r}
+sample |>
+  group_by(`Student group` = race) |>
+  summarise(Students = n(),
+            `Matched, math` = sum(math_match), `Matched, science` = sum(sci_match),
+            `Mean math GPA` = mean(math_gpa), `Mean science GPA` = mean(sci_gpa)) |>
+  kable(digits = 2)
+```
+
+## Results
+
+### Overall association with GPA
+
+The total effect is the adjusted GPA difference between matched and unmatched
+students, in grade points.
+
+```{r}
+#| fig-height: 3
+#| fig-alt: "Total association of a same-race teacher with GPA, weighted and unweighted"
+sem |>
+  filter(param == "total", model %in% c("teacher_math", "teacher_science")) |>
+  mutate(subject = ifelse(model == "teacher_math", "Math", "Science")) |>
+  ggplot(aes(est, subject, colour = version)) +
+  geom_vline(xintercept = 0, colour = "grey60") +
+  geom_pointrange(aes(xmin = est - 1.96 * se, xmax = est + 1.96 * se),
+                  position = position_dodge(width = 0.4)) +
+  scale_colour_manual(values = c(unweighted = "#9AA5B1", weighted = "#1F5FA8")) +
+  labs(x = "GPA difference (95% CI)", y = NULL, colour = NULL) +
+  theme_minimal(base_size = 13)
+```
+
+### Paths through teachers and students
+
+Survey-weighted estimates. GPA is in grade points; `a` paths run from match to
+the mediator and `b` paths from the mediator to GPA.
+
+```{r}
+param_names <- c(direct = "Direct effect of match", total = "Total effect of match",
+                 ind_teacher = "Indirect: teacher factors",
+                 ind_perceptions = "Indirect: perceptions",
+                 ind_engagement = "Indirect: engagement")
+sem |>
+  filter(version == "weighted") |>
+  mutate(Model = name_model(model),
+         Path = case_when(
+           param %in% names(param_names) ~ param_names[param],
+           param == "a1" & startsWith(model, "teacher") ~ "a: match to teacher factors",
+           param == "b1" & startsWith(model, "teacher") ~ "b: teacher factors to GPA",
+           param == "a1" ~ "a: match to perceptions",
+           param == "b1" ~ "b: perceptions to GPA",
+           param == "a2" ~ "a: match to engagement",
+           param == "b2" ~ "b: engagement to GPA"),
+         p = fmt_p(p)) |>
+  select(Model, Path, Estimate = est, SE = se, Standardized = std, p) |>
+  kable(digits = 2)
+```
+
+```{r}
+fit |>
+  mutate(model = name_model(model)) |>
+  select(Model = model, Version = version, N = n, CFI = cfi, RMSEA = rmsea, SRMR = srmr) |>
+  kable(digits = 3, caption = "Model fit")
+```
+
+### Does it differ by student group?
+
+Wald tests of whether all match and mediator paths can be treated as equal
+across Asian, Black and Hispanic students (unweighted, exploratory).
+
+```{r}
+moderation |>
+  filter(paths == "all") |>
+  transmute(Model = name_model(model), `Chi-square` = chisq, df, p = fmt_p(p)) |>
+  kable(digits = 2)
+```
+
+## Measurement
+
+Unweighted. The teacher factor has three indicators, so its fit is perfect by
+construction and only its loadings are informative.
+
+```{r}
+loadings |>
+  transmute(Model = name_model(model), Factor = factor, Indicator = indicator, Loading = loading) |>
+  kable(digits = 2)
+```
+
+```{r}
+invariance |>
+  transmute(Model = name_model(model), Step = step, CFI = cfi, `Change in CFI` = delta_cfi,
+            RMSEA = rmsea, p = ifelse(is.na(p), "", fmt_p(p))) |>
+  kable(digits = 3, caption = "Invariance across student groups")
+```
+
+A drop in CFI of more than about 0.01 suggests the measure works differently
+across groups. The group comparisons above need equal loadings (the metric
+step), not equal intercepts.
+
+## Methods and limits
+
+- **Weights.** NCES longitudinal weights for students with a responding math or
+  science teacher. Standard errors come from 200 balanced repeated replication
+  weights; the smallest number of replicates that converged for any model was
+  `r min(sem$replicates, na.rm = TRUE)`.
+- **Missing data.** Full information maximum likelihood for the mediator
+  indicators. Students missing a covariate are dropped.
+- **Not causal.** Students are not randomly assigned to teachers, so unmeasured
+  differences between classrooms and schools may explain the association.
+- **Timing.** Mediators are measured in 9th grade along with the teacher match.
+  GPA covers all of high school, so later teachers are not observed.
+- **Clustering.** School IDs are suppressed in the public file. The unweighted
+  standard errors ignore that students share schools.
