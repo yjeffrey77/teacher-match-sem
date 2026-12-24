@@ -41,11 +41,3 @@ Then in a terminal: `quarto render report.qmd`
 
 Public-use High School Longitudinal Study of 2009, National Center for Education
 Statistics. The data is not stored here; see [data/README.md](data/README.md).
-
-## Differences from the dissertation
-
-The original models reused coefficient labels across equations, which made lavaan
-force covariate effects to be equal, and let the errors of every indicator of some
-factors correlate. Both are fixed, and `R/models.R` now stops if a label is reused.
-Student age is also recalculated, and survey weights are added. Mediator
-estimates therefore differ from the dissertation.
