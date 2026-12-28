@@ -31,7 +31,7 @@ source("04_moderation.R")     # differences by student group, about a minute
 `01_prepare_data.R` looks for the EdSurvey files in `C:/HSLS/2009` and downloads
 them if they are missing. To keep them elsewhere, change `hsls_dir` in that script.
 
-Then in a terminal: `quarto render report.qmd`
+Then in a terminal: `quarto render index.qmd`
 
 ## What's here
 
@@ -42,7 +42,7 @@ Then in a terminal: `quarto render report.qmd`
 | `03_sem.R` | Mediation models, unweighted and weighted |
 | `04_moderation.R` | Tests whether paths differ by student group |
 | `R/models.R` | Model definitions and fitting helpers |
-| `report.qmd` | Write-up with tables and figures |
+| `index.qmd` | Write-up with tables and figures |
 
 ## Data
 
