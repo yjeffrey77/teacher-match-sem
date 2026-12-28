@@ -33,6 +33,21 @@ name_model <- function(x) factor(models[x], models)
 fmt_p <- function(p) ifelse(p < .001, "<.001", sprintf("%.3f", p))
 ```
 
+```{r}
+total <- function(m) sem[sem$model == m & sem$version == "weighted" & sem$param == "total", ]
+points <- function(m) sprintf("%.2f points lower (SE %.2f, p = %s)",
+                              -total(m)$est, total(m)$se, fmt_p(total(m)$p))
+```
+
+## Key findings
+
+- Students with a same-race teacher had slightly **lower** adjusted GPAs, not
+  higher: `r points("teacher_science")` in science and `r points("teacher_math")`
+  in math. The math difference is less certain.
+- There was no clear evidence that the link runs through the teacher or student
+  factors measured here, or that it differs by student group.
+- These are associations, not effects of being matched with a teacher.
+
 ## Question
 
 Students of color often do better with a teacher of the same race or ethnicity.
@@ -145,7 +160,8 @@ loadings |>
 
 ```{r}
 invariance |>
-  transmute(Model = name_model(model), Step = step, CFI = cfi, `Change in CFI` = delta_cfi,
+  transmute(Model = name_model(model), Step = step, CFI = cfi,
+            `Change in CFI` = ifelse(is.na(delta_cfi), "", sprintf("%.3f", delta_cfi)),
             RMSEA = rmsea, p = ifelse(is.na(p), "", fmt_p(p))) |>
   kable(digits = 3, caption = "Invariance across student groups")
 ```
@@ -158,8 +174,12 @@ step), not equal intercepts.
 
 - **Weights.** NCES longitudinal weights for students with a responding math or
   science teacher. Standard errors come from 200 balanced repeated replication
-  weights; the smallest number of replicates that converged for any model was
-  `r min(sem$replicates, na.rm = TRUE)`.
+  weights. At least `r min(sem$replicates, na.rm = TRUE)` of the 200 converged
+  for every model.
+- **Unstable estimates.** In the weighted student-factor model for science, the
+  standard errors for the paths from perceptions and engagement to GPA are very
+  large, so those paths and the direct effect should not be interpreted. The
+  total effect is not affected.
 - **Missing data.** Full information maximum likelihood for the mediator
   indicators. Students missing a covariate are dropped.
 - **Not causal.** Students are not randomly assigned to teachers, so unmeasured

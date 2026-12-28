@@ -6,3 +6,6 @@ data/*
 .Rproj.user/
 .quarto/
 *_files/
+
+/.quarto/
+**/*.quarto_ipynb

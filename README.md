@@ -5,12 +5,17 @@ teacher of the same race or ethnicity is linked to the grades of Asian, Black an
 Hispanic high school students, and whether that runs through teacher or student
 factors. Based on Study 2 of my dissertation, rebuilt to run from public data.
 
+**Main finding:** matched students had slightly lower adjusted GPAs, by 0.26 points
+in science (SE 0.08) and 0.18 in math (SE 0.09, p = .06), using survey weights.
+There was no clear evidence that this runs through the teacher or student factors
+measured. These are associations, not causal effects.
+
 **Skills shown:** latent variable models, mediation, measurement invariance,
 complex survey weights with replicate standard errors, reproducible reporting.
 
 ## Run it
 
-You need R 4.2 or later and [Quarto](https://quarto.org). From this folder:
+You need R 4.1 or later and [Quarto](https://quarto.org). From this folder:
 
 ```r
 install.packages(c("EdSurvey", "lavaan", "dplyr", "tidyr", "ggplot2", "knitr",
