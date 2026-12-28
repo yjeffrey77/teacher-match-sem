@@ -5,6 +5,8 @@ teacher of the same race or ethnicity is linked to the grades of Asian, Black an
 Hispanic high school students, and whether that runs through teacher or student
 factors. Based on Study 2 of my dissertation, rebuilt to run from public data.
 
+**[Read the report](https://yjeffrey77.github.io/teacher-match-sem/)**
+
 **Main finding:** matched students had slightly lower adjusted GPAs, by 0.26 points
 in science (SE 0.08) and 0.18 in math (SE 0.09, p = .06), using survey weights.
 There was no clear evidence that this runs through the teacher or student factors
