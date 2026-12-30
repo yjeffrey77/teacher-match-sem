@@ -81,6 +81,13 @@ loadings <- bind_rows(lapply(cfas, function(fit) {
     transmute(factor = lhs, indicator = rhs, loading = est.std, se)
 }), .id = "model")
 
+#extract standardized factor correlations and correlated errors
+correlations <- bind_rows(lapply(cfas, function(fit) {
+  standardizedSolution(fit) %>%
+    filter(op == "~~", lhs != rhs) %>%
+    transmute(lhs, rhs, correlation = est.std, se)
+}), .id = "model")
+
 #extract model fit
 cfa_fit <- bind_rows(lapply(cfas, function(fit) {
   mutate(fit_indices(fit), df = fitMeasures(fit, "df")[[1]])
@@ -112,6 +119,7 @@ invariance <- bind_rows(lapply(setNames(nm = model_info$model), function(model) 
 ## -----------------------------------------------------------------------------
 
 write.csv(loadings, file.path(results_dir, "cfa_loadings.csv"), row.names = FALSE)
+write.csv(correlations, file.path(results_dir, "cfa_correlations.csv"), row.names = FALSE)
 write.csv(cfa_fit, file.path(results_dir, "cfa_fit.csv"), row.names = FALSE)
 write.csv(invariance, file.path(results_dir, "invariance.csv"), row.names = FALSE)
 

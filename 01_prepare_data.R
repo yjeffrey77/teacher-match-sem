@@ -163,6 +163,9 @@ students <- raw %>%
     sci_selfeff = num(x1scieff), sci_interest = num(x1sciint),
     belonging = num(x1schoolbel), school_engage = num(x1schooleng),
     math_homework = homework(s1hrmhomewk), sci_homework = homework(s1hrshomewk),
+    #Student race/ethnicity indicators (Asian students are the reference group)
+    black = as.numeric(race == "Black"),
+    hispanic = as.numeric(race == "Hispanic"),
     #Student and school covariates
     female = is_level(x1sex, "FEMALE"),
     non_english = is_level(x1duallang, "FIRST LANGUAGE IS A NON-ENGLISH LANGUAGE ONLY"),

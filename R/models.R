@@ -25,6 +25,10 @@ library(dplyr)
 
 GROUPS <- c("Asian", "Black", "Hispanic")
 
+#Match rates and grades both differ by student race/ethnicity, so the models that
+#pool students adjust for it (Asian students are the reference group).
+race_covariates <- c("black", "hispanic")
+
 student_covariates <- c("female", "non_english", "dual_language", "age",
                         "suburb", "town", "rural", "ses")
 teacher_covariates <- c("tch_female", "tch_degree", "tch_certified", "tch_years")
@@ -69,11 +73,13 @@ mediators_of <- function(model) {
 
 #Full mediation model. Covariates are deliberately left unlabelled: in lavaan,
 #reusing a label across equations constrains those coefficients to be equal.
-build_sem <- function(model) {
+#Set pooled = FALSE for models fit within each racial/ethnic group.
+build_sem <- function(model, pooled = TRUE) {
   subject <- model_info$subject[model_info$model == model]
   gpa <- paste0(subject, "_gpa")
   match <- paste0(subject, "_match")
-  covs <- paste(c(student_covariates, paste0(subject, "_", teacher_covariates)),
+  covs <- paste(c(if (pooled) race_covariates, student_covariates,
+                  paste0(subject, "_", teacher_covariates)),
                 collapse = " + ")
   meds <- mediators_of(model)
   b <- paste0("b", seq_along(meds))

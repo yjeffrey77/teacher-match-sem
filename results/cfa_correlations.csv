@@ -1,0 +1,5 @@
+"model","lhs","rhs","correlation","se"
+"student_math","perceptions","engagement",0.632362020032655,0.027970925974405
+"student_math","math_utility","math_interest",0.13319733276148,0.0281671990693451
+"student_science","perceptions","engagement",0.655646420178463,0.0284465730119609
+"student_science","sci_utility","sci_interest",0.097449608570976,0.0351705200342461

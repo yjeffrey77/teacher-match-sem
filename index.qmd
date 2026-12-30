@@ -1,190 +1,692 @@
 ---
 title: "Do same-race teachers matter for high school STEM grades?"
-subtitle: "Structural equation models with the High School Longitudinal Study of 2009"
+subtitle: "Teacher factors, student factors, and the math and science GPAs of Asian, Black, and Hispanic students"
 author: "Jeffrey Yo, PhD"
+date: "2026-12-30"
+date-format: "MMMM YYYY"
+bibliography: references.bib
+csl: apa.csl
+link-citations: true
 format:
   html:
     toc: true
+    toc-depth: 3
+    number-sections: true
     embed-resources: true
     code-fold: true
+    tbl-cap-location: top
+    html-math-method: mathml
 execute:
   echo: false
   warning: false
+  message: false
 ---
 
 ```{r}
-suppressPackageStartupMessages({
-  library(dplyr)
-  library(tidyr)
-  library(ggplot2)
-  library(knitr)
-})
-read <- function(name) read.csv(file.path("results", paste0(name, ".csv")))
-sample <- readRDS("data/analytic.rds")
-sem <- read("sem_estimates")
-fit <- read("sem_fit")
-loadings <- read("cfa_loadings")
-invariance <- read("invariance")
-moderation <- read("moderation")
-
-models <- c(teacher_math = "Teacher factors, math", teacher_science = "Teacher factors, science",
-            student_math = "Student factors, math", student_science = "Student factors, science")
-name_model <- function(x) factor(models[x], models)
-fmt_p <- function(p) ifelse(p < .001, "<.001", sprintf("%.3f", p))
+#| label: setup
+#| include: false
+source(file.path("R", "report_helpers.R"))
+source(file.path("R", "diagrams.R"))
+library(tidyr)
+sample <- readRDS(file.path("data", "analytic.rds"))
+big <- function(x) format(x, big.mark = ",")
+min_reps <- min(sem$replicates, na.rm = TRUE)
 ```
+
+::: {.callout-note appearance="simple"}
+Short on time? Read the [summary](summary.html). The code is on
+[GitHub](https://github.com/yjeffrey77/teacher-match-sem).
+:::
+
+## Abstract {.unnumbered}
+
+Research in elementary schools often finds that students of color do better with a
+teacher of the same race or ethnicity. Less is known about high school math and
+science, or about why a match would help. I used the public-use High School
+Longitudinal Study of 2009 to follow `r big(nrow(sample))` Asian, Black, and Hispanic
+ninth graders through high school. Structural equation models tested whether a
+same-race math or science teacher in ninth grade was associated with GPA in that
+subject, and whether the association ran through teacher factors (expectations,
+self-efficacy, collective responsibility) or student factors (perceptions of the
+subject, school engagement). I found no sign of a benefit. In survey-weighted models,
+matched students had lower adjusted GPAs, by `r fmt_num(-reg("math", "full")$est)` points in
+math and `r fmt_num(-reg("sci", "full")$est)` in science. Unweighted estimates were smaller, and
+the one for science was not statistically significant. No indirect path was
+statistically significant, and there was no clear evidence that the paths differed by student
+group. Because students were not randomly assigned to teachers and the public data
+do not identify schools, these associations may reflect where teachers of color work
+rather than what they do for students.
+
+## Introduction
+
+Black, Hispanic, and Indigenous people remain underrepresented in science, technology,
+engineering, and mathematics (STEM) degrees and careers [@ncses2023]. High school is
+part of that story. It is where students take the courses, earn the grades, and form
+the identities that make a STEM path feel possible or closed.
+
+One proposed response is to diversify the teaching workforce. Teachers of color make up
+less than 30 percent of public school teachers, while a growing share of students are
+young people of color [@debrey2019; @villegas2010]. The idea rests on evidence that
+students benefit from teachers who share their race or ethnicity. That evidence comes
+mostly from elementary schools, focuses mostly on Black and White students and
+teachers, and says more about whether a match matters than about how.
+
+This article takes up those gaps. It asks whether a same-race math or science teacher in
+ninth grade is associated with the high school math and science GPAs of students of color,
+and it tests two explanations: that matched teachers bring different beliefs and
+expectations, or that students respond differently to them. It revisits and updates
+Study 1 of my dissertation [@yo2024]; the [appendix](#sec-changes) lists what changed.
+
+## Background
+
+### What the evidence says about matching
+
+The strongest evidence comes from studies in which chance decided who had which teacher.
+In Tennessee's Project STAR experiment, students assigned to a same-race teacher scored
+higher in math and reading [@dee2004], and Black students who had a Black teacher in
+grades K--3 were more likely to finish high school and enroll in college
+[@gershenson2022]. In a more recent experiment in upper elementary classrooms, Black
+teachers had large effects on their Black students' self-efficacy and engagement
+[@blazar2024].
+
+Studies using administrative and survey data are more mixed. In Florida, same-race
+assignment had small positive effects in reading for Black and White students, and in
+math for Black, White, and Asian students [@egalite2015]. In Tennessee, a match had no
+significant effect on test scores overall, although Black students did gain
+[@joshi2018]. National studies of elementary students have found few or no academic
+benefits [@banerjee2018; @morgan2023].
+
+High school evidence is thinner. Access to a Black teacher in advanced courses is linked to more Black
+students taking them [@hart2020]. The closest study to this one
+compared Texas high school students with different teachers in the same course, year,
+and school. It found that same-race teachers improved Black and Hispanic
+students' course performance and made a STEM major more likely
+[@delhommer2022].
+
+### Why a match might matter
+
+Reviews of this literature group the explanations into two pathways [@redding2019].
+
+**Teacher factors.** Teachers may hold different beliefs about, and expectations for, students who share
+their background. For Black high school students, having a same-race teacher raises
+teachers' expectations enough to cover much of the Black--White gap in expectations
+[@fox2016], and White teachers rate Black students' ability and behavior lower than those
+of White students [@mcgrady2013]. Expectations, teachers' self-efficacy, and their shared sense of
+responsibility for learning are in turn linked to achievement
+[@leeloeb2000; @park2019; @zee2016].
+
+**Student factors.** Students may respond to a teacher they identify with. Students of
+color rate Black and Latino teachers more favorably than White teachers, including on how
+clearly they explain ideas and how high they set standards [@cherng2016]. A role
+model may also change how students see the subject and themselves in it.
+
+It is not clear which pathway should dominate in high school. Adolescents are working out
+their identities, which could make role models more important, but they
+also turn toward peers and away from teachers [@verhoeven2019].
+
+### Theoretical framework
+
+Two ideas guide the models. Bioecological theory holds that development is driven by
+repeated, two-way interactions between a young person and the people around them
+[@bronfenbrenner2006]. The student--teacher relationship is one of these, so a match could
+matter by changing what the teacher does, how the student responds, or both. The cultural
+synchrony hypothesis suggests when that is likely: unfamiliarity with students' cultures
+can lead teachers to rely on stereotypes, while shared background can support
+understanding and higher expectations [@irvine1990]. @fig-concept shows the model that
+follows from these ideas.
 
 ```{r}
-total <- function(m) sem[sem$model == m & sem$version == "weighted" & sem$param == "total", ]
-points <- function(m) sprintf("%.2f points lower (SE %.2f, p = %s)",
-                              -total(m)$est, total(m)$se, fmt_p(total(m)$p))
+#| label: fig-concept
+#| fig-cap: "Conceptual model. Each analysis tests one subject and one set of mediators at a time."
+#| fig-alt: "Diagram. An arrow runs from same-race teacher to math or science GPA. A second route runs from same-race teacher through teacher factors or student factors to GPA."
+#| fig-width: 8
+#| fig-height: 3.6
+boxes <- tibble(
+  x = c(1.1, 4, 4, 6.9), y = c(2, 3.3, 0.7, 2),
+  label = c("Same-race teacher\n(grade 9)",
+            "Teacher factors\nexpectations, self-efficacy,\ncollective responsibility",
+            "Student factors\nsubject perceptions,\nschool engagement",
+            "Math or science GPA\n(through high school)"),
+  width = c(1.7, 2.3, 2.3, 1.9), height = c(0.9, 1.15, 1.15, 0.9))
+arrows <- tibble(x = c(1.95, 1.6, 1.6, 5.15, 5.15), y = c(2, 2.45, 1.55, 3.1, 0.9),
+                 xend = c(5.93, 2.83, 2.83, 6.5, 6.5), yend = c(2, 3.1, 0.9, 2.47, 1.53))
+path_labels <- tibble(x = c(4, 2.0, 2.0, 6.05, 6.05), y = c(2.16, 3.0, 1.0, 3.0, 1.0),
+                      label = c("direct", "a", "a", "b", "b"))
+ggplot() +
+  geom_segment(data = arrows, aes(x, y, xend = xend, yend = yend), colour = "grey40",
+               arrow = arrow(length = unit(0.2, "cm"), type = "closed")) +
+  geom_rect(data = boxes, aes(xmin = x - width / 2, xmax = x + width / 2,
+                              ymin = y - height / 2, ymax = y + height / 2),
+            fill = "#EEF3F9", colour = "#1F5FA8") +
+  geom_text(data = boxes, aes(x, y, label = label), size = 3.5, lineheight = 1) +
+  geom_text(data = path_labels, aes(x, y, label = label), size = 3.6,
+            fontface = "italic", colour = "grey25") +
+  coord_cartesian(xlim = c(0.2, 7.9), ylim = c(0, 4)) +
+  theme_void()
 ```
 
-## Key findings
+### Research questions
 
-- Students with a same-race teacher had slightly **lower** adjusted GPAs, not
-  higher: `r points("teacher_science")` in science and `r points("teacher_math")`
-  in math. The math difference is less certain.
-- There was no clear evidence that the link runs through the teacher or student
-  factors measured here, or that it differs by student group.
-- These are associations, not effects of being matched with a teacher.
+1. Is a same-race math or science teacher in ninth grade associated with the math or
+   science GPA of students of color?
+2. Do teacher factors or student factors account for that association?
+3. Do these relationships differ for Asian, Black, and Hispanic students?
 
-## Question
+Based on the literature, I expected a match to be associated with higher GPAs, through
+both pathways, and most strongly for Black and Hispanic students.
 
-Students of color often do better with a teacher of the same race or ethnicity.
-This study asks whether that holds for 9th graders' math and science grades,
-and whether it works through **teachers** (expectations, self-efficacy, sense of
-collective responsibility) or **students** (subject perceptions, engagement).
+## Data and methods
 
-```{mermaid}
-flowchart LR
-  M["Same-race teacher"] -->|a| F["Mediator<br/>(teacher or student factors)"]
-  F -->|b| G["Math or science GPA"]
-  M -->|direct| G
-```
+### Data and sample
 
-Each model also adjusts for student sex, home language, age, SES and school
-locale, and for teacher sex, degree, certification and years of experience.
+The High School Longitudinal Study of 2009 (HSLS:09) is a nationally representative study
+of more than 20,000 ninth graders in 944 schools, run by the National Center for Education Statistics
+[@ingels2013; @duprey2018]. In fall 2009, students and their math and science teachers
+completed surveys. Transcripts collected in 2013 and 2014 supply grades for all of high school. I used
+the public-use file.
 
-## Sample
-
-`r format(nrow(sample), big.mark = ",")` Asian, Black and Hispanic students with
-transcript GPAs whose math and science teachers both reported a single race.
-Same-race matches are uncommon, which limits precision, especially by group.
+The sample is `r big(nrow(sample))` students who reported a single race or ethnicity of Asian,
+Black, or Hispanic, had math, science, and STEM GPAs on their transcripts, and had
+math and science teachers who each reported a single race or ethnicity. American Indian, Alaska
+Native, and Pacific Islander students are not included. The dissertation found almost no
+matched students in these groups, so the data cannot speak to their experience.
+@tbl-sample describes the sample.
 
 ```{r}
-sample |>
-  group_by(`Student group` = race) |>
-  summarise(Students = n(),
-            `Matched, math` = sum(math_match), `Matched, science` = sum(sci_match),
-            `Mean math GPA` = mean(math_gpa), `Mean science GPA` = mean(sci_gpa)) |>
-  kable(digits = 2)
+#| label: tbl-sample
+#| tbl-cap: "Students in the sample (unweighted)"
+pct <- function(x) sprintf("%.0f%%", 100 * mean(x, na.rm = TRUE))
+describe <- function(d) {
+  tibble(Characteristic = c("Students", "Female", "First language not only English",
+                            "Socioeconomic status (mean)", "Same-race math teacher",
+                            "Same-race science teacher", "Math GPA, mean (SD)",
+                            "Science GPA, mean (SD)"),
+         value = c(big(nrow(d)), pct(d$female), pct(d$non_english + d$dual_language),
+                   fmt_num(mean(d$ses, na.rm = TRUE)), pct(d$math_match), pct(d$sci_match),
+                   sprintf("%.2f (%.2f)", mean(d$math_gpa), sd(d$math_gpa)),
+                   sprintf("%.2f (%.2f)", mean(d$sci_gpa), sd(d$sci_gpa))))
+}
+bind_rows(c(lapply(split(sample, sample$race), describe), list(All = describe(sample))),
+          .id = "group") %>%
+  pivot_wider(names_from = group, values_from = value) %>%
+  kable(align = "lrrrr")
 ```
+
+Two features of @tbl-sample matter for everything that follows. First, matches are
+uncommon. @tbl-pairs shows that at least 80 percent of students in every group had a White
+teacher in each subject. Second, student groups differ in both match rates and grades:
+Asian students were the least likely to have a match and had the highest GPAs. A comparison
+that ignores student race or ethnicity would partly compare groups with each other, so
+every pooled model adjusts for it.
+
+```{r}
+#| label: tbl-pairs
+#| tbl-cap: "Who taught whom: teacher race or ethnicity by student group, number (percent) of students"
+pairs <- function(subject) {
+  sample %>%
+    transmute(race, match = .data[[paste0(subject, "_match")]],
+              teacher = .data[[paste0(subject, "_tch_race")]]) %>%
+    mutate(type = case_when(match == 1 ~ "Same race or ethnicity",
+                            teacher == "White" ~ "White",
+                            TRUE ~ "Another group of color")) %>%
+    count(race, type) %>%
+    group_by(race) %>%
+    mutate(value = sprintf("%s (%.0f%%)", big(n), 100 * n / sum(n))) %>%
+    ungroup() %>%
+    select(race, type, value) %>%
+    mutate(Subject = subject_names[[subject]])
+}
+bind_rows(pairs("math"), pairs("sci")) %>%
+  pivot_wider(names_from = type, values_from = value) %>%
+  select(Subject, `Student group` = race, `Same race or ethnicity`,
+         `Another group of color`, White) %>%
+  kable(align = "llrrr")
+```
+
+### Measures
+
+**Match.** A student is matched in a subject if they and their ninth-grade teacher in that
+subject reported the same race or ethnicity. All other students, whether their teacher was
+White or from another group of color, are unmatched.
+
+**Outcome.** Math and science GPAs come from high school transcripts and run from 0 to 4.
+
+**Mediators.** @tbl-measures lists the survey scales behind each mediator. The teacher
+expectations and responsibility scales ask teachers about the *teachers in their school* in general,
+not about the student in the study. They describe a teacher's view of the professional
+climate more than their expectations for a particular student.
+
+| Factor | Indicator | Example or content | Items | Reliability |
+|:--|:--|:--|--:|:--|
+| Teacher | Expectations | Teachers here set high standards for students' learning | 8 | .86 / .86 |
+| Teacher | Self-efficacy | Can get through to the most difficult or unmotivated students | 8 | .71 / .68 |
+| Teacher | Collective responsibility | Teachers here feel responsible when students fail | 7 | .89 / .89 |
+| Perceptions | Identity | Sees self as a math (science) person | 2 | .72 / .72 (*r*) |
+| Perceptions | Utility | Course is useful for college, career, and everyday life | 3 | .78 / .75 |
+| Perceptions | Self-efficacy | Confident of doing well on tests and assignments | 4 | .90 / .88 |
+| Perceptions | Interest | Enjoys the course | 6 | .75 / .73 |
+| Engagement | School belonging | Feels safe at and proud of the school | 5 | .72 |
+| Engagement | School engagement | Comes to class on time with homework and materials | 4 | .67 |
+| Engagement | Homework | Hours per school day on math (science) homework | 1 | -- |
+
+: Survey scales used as indicators. Reliability is Cronbach's alpha, or the correlation for two-item scales, as reported in the dissertation; math and then science where both exist. {#tbl-measures tbl-colwidths="[13,22,40,8,17]"}
+
+**Covariates.** Models adjust for student race or ethnicity, sex, first language, age,
+socioeconomic status, and school locale, and for the teacher's sex, highest degree,
+certification, and years teaching high school.
+
+### Analysis
+
+I first regressed GPA on match, adding covariates in blocks to see how the estimate moved
+(research question 1). I then fit four structural equation models, one for each subject and
+set of mediators (research question 2). For student $i$ with match $M_i$, covariates
+$\mathbf{x}_i$, and latent mediators $\eta_{ik}$, the models are
+
+$$
+\begin{aligned}
+\eta_{ik} &= a_k M_i + \mathbf{x}_i'\boldsymbol{\delta}_k + \zeta_{ik} \\
+\text{GPA}_i &= \alpha + c' M_i + \sum_k b_k \eta_{ik} + \mathbf{x}_i'\boldsymbol{\gamma} + \varepsilon_i
+\end{aligned}
+$$
+
+The indirect effect through mediator $k$ is $a_k b_k$, the direct effect is $c'$, and the
+total effect is $c' + \sum_k a_k b_k$. The teacher models have one mediator and the student
+models have two, perceptions and engagement, which are allowed to correlate. "Effect" is
+the standard term for these quantities; it does not make them causal.
+
+**Measurement.** I tested the factors with confirmatory factor analysis, then tested whether
+they work the same way in each student group by constraining loadings (metric invariance) and intercepts
+(scalar invariance) to be equal.
+
+**Differences by group.** For research question 3, I ran the regressions within each group. I then fit
+multigroup structural models with equal loadings and used Wald tests of whether the paths were equal.
+
+**Weights and standard errors.** The main estimates use the NCES longitudinal weights for students whose
+math (or science) teacher responded, so they describe the national population of these
+students. Standard errors come from
+200 balanced repeated replication weights, refitting every model with each one. For an
+estimate $\hat\theta$ and its replicates $\hat\theta_r$,
+
+$$
+\widehat{\text{SE}}(\hat\theta) = \sqrt{\frac{1}{R}\sum_{r=1}^{R}(\hat\theta_r - \hat\theta)^2}
+$$
+
+At least `r min_reps` of the 200 replicates converged for every structural model. I report unweighted
+estimates alongside, because the weights vary a lot and leave out students with a weight
+of zero. The measurement and group-difference models are unweighted, because the weighted teacher
+factor models did not converge.
+
+**Missing data and fit.** Full information maximum likelihood handles missing indicators,
+and students missing a covariate are dropped. I judged fit against common guidelines: CFI near .95 or higher,
+RMSEA of .06 or lower, and SRMR of .08 or lower [@hu1999]. Models were fit in R with lavaan
+[@rosseel2012].
 
 ## Results
 
-### Overall association with GPA
+### Measurement model {#sec-measurement}
 
-The total effect is the adjusted GPA difference between matched and unmatched
-students, in grade points.
+Before testing any paths, I checked that the survey scales measure the factors they are meant to.
+@fig-cfa-teacher and @fig-cfa-student show the confirmatory factor models, and @tbl-loadings and
+@tbl-cfa-fit give the details.
+
+**Teacher factors.** This factor mostly reflects expectations and collective responsibility, which
+load strongly in both subjects. Self-efficacy loads weakly
+(`r fmt_std(loadings$loading[loadings$indicator == "math_efficacy"])` in math and
+`r fmt_std(loadings$loading[loadings$indicator == "sci_efficacy"])` in science), perhaps because teachers rate their own
+teaching for self-efficacy but rate their school's teachers as a group for expectations and collective
+responsibility. Teachers may see themselves differently from their colleagues, which would weaken the
+correlations between self-efficacy and the other two scales and, in turn, its loading. With three indicators,
+the model fits perfectly by construction, so the loadings are the only evidence here.
 
 ```{r}
-#| fig-height: 3
-#| fig-alt: "Total association of a same-race teacher with GPA, weighted and unweighted"
-sem |>
-  filter(param == "total", model %in% c("teacher_math", "teacher_science")) |>
-  mutate(subject = ifelse(model == "teacher_math", "Math", "Science")) |>
-  ggplot(aes(est, subject, colour = version)) +
-  geom_vline(xintercept = 0, colour = "grey60") +
-  geom_pointrange(aes(xmin = est - 1.96 * se, xmax = est + 1.96 * se),
-                  position = position_dodge(width = 0.4)) +
-  scale_colour_manual(values = c(unweighted = "#9AA5B1", weighted = "#1F5FA8")) +
-  labs(x = "GPA difference (95% CI)", y = NULL, colour = NULL) +
-  theme_minimal(base_size = 13)
+#| label: fig-cfa-teacher
+#| fig-cap: "Measurement model for teacher factors. Numbers are standardized loadings (unweighted)."
+#| fig-alt: "Path diagrams for math and science. The teacher factor points to expectations, self-efficacy and collective responsibility. Self-efficacy has the weakest loading in both."
+#| fig-width: 9
+#| fig-height: 2.7
+plot_measurement("teacher")
 ```
 
-### Paths through teachers and students
-
-Survey-weighted estimates. GPA is in grade points; `a` paths run from match to
-the mediator and `b` paths from the mediator to GPA.
+**Student factors.** Perceptions is well measured, with loadings from
+`r fmt_std(min(loadings$loading[loadings$factor == "perceptions"]))` to
+`r fmt_std(max(loadings$loading[loadings$factor == "perceptions"]))`. Engagement is weaker. It leans on school
+belonging, and time spent on homework contributes little. The two factors are clearly related
+(*r* = `r fmt_std(correlations$correlation[correlations$model == "student_math" & correlations$lhs == "perceptions"])` in math and
+`r fmt_std(correlations$correlation[correlations$model == "student_science" & correlations$lhs == "perceptions"])` in science):
+students who like and value the subject also tend to feel they belong at school. Fit was acceptable to good, although
+RMSEA for math (`r sub("^0", "", fmt_num(cfa_fit$rmsea[cfa_fit$model == "student_math"], 3))`) was slightly above the
+.06 guideline.
 
 ```{r}
-param_names <- c(direct = "Direct effect of match", total = "Total effect of match",
-                 ind_teacher = "Indirect: teacher factors",
-                 ind_perceptions = "Indirect: perceptions",
-                 ind_engagement = "Indirect: engagement")
-sem |>
-  filter(version == "weighted") |>
-  mutate(Model = name_model(model),
-         Path = case_when(
-           param %in% names(param_names) ~ param_names[param],
-           param == "a1" & startsWith(model, "teacher") ~ "a: match to teacher factors",
-           param == "b1" & startsWith(model, "teacher") ~ "b: teacher factors to GPA",
-           param == "a1" ~ "a: match to perceptions",
-           param == "b1" ~ "b: perceptions to GPA",
-           param == "a2" ~ "a: match to engagement",
-           param == "b2" ~ "b: engagement to GPA"),
-         p = fmt_p(p)) |>
-  select(Model, Path, Estimate = est, SE = se, Standardized = std, p) |>
-  kable(digits = 2)
+#| label: fig-cfa-student
+#| fig-cap: "Measurement model for student factors. Numbers on straight arrows are standardized loadings. Curved arrows are correlations: between the two factors (left), and between the leftover variance in utility and interest (right). Unweighted."
+#| fig-alt: "Path diagrams for math and science. Perceptions points to identity, utility, self-efficacy and interest. Engagement points to school belonging, school engagement and homework. The two factors are correlated."
+#| fig-width: 9
+#| fig-height: 5
+plot_measurement("student")
 ```
 
 ```{r}
-fit |>
-  mutate(model = name_model(model)) |>
-  select(Model = model, Version = version, N = n, CFI = cfi, RMSEA = rmsea, SRMR = srmr) |>
-  kable(digits = 3, caption = "Model fit")
+#| label: tbl-loadings
+#| tbl-cap: "Standardized factor loadings, with standard errors, and composite reliability (unweighted)"
+#Composite reliability: the share of variance in the summed indicators that comes
+#from the factor, allowing for the correlated utility and interest errors.
+reliability <- bind_rows(lapply(split(loadings, paste(loadings$model, loadings$factor)), function(d) {
+  error <- 1 - d$loading^2
+  extra <- correlations[correlations$model == d$model[1] & correlations$lhs %in% d$indicator, ]
+  shared <- if (nrow(extra) == 0) 0 else {
+    2 * extra$correlation * sqrt(error[d$indicator == extra$lhs] * error[d$indicator == extra$rhs])
+  }
+  tibble(model = d$model[1], factor = d$factor[1],
+         value = sum(d$loading)^2 / (sum(d$loading)^2 + sum(error) + shared))
+}))
+bind_rows(
+  loadings %>%
+    transmute(model, factor, Indicator = name_indicator(indicator),
+              value = sprintf("%s (%s)", fmt_std(loading), fmt_std(se))),
+  reliability %>%
+    transmute(model, factor, Indicator = "Composite reliability", value = fmt_std(value))) %>%
+  mutate(subject = ifelse(grepl("math", model), "Math", "Science"),
+         factor = factor(factor, c("teacher", "perceptions", "engagement"),
+                         c("Teacher factors", "Perceptions", "Engagement"))) %>%
+  select(factor, Indicator, subject, value) %>%
+  pivot_wider(names_from = subject, values_from = value) %>%
+  arrange(factor) %>%
+  group_by(factor) %>%
+  mutate(Factor = ifelse(row_number() == 1, as.character(factor), "")) %>%
+  ungroup() %>%
+  select(Factor, Indicator, Math, Science) %>%
+  kable(align = "llrr")
+```
+
+```{r}
+#| label: tbl-cfa-fit
+#| tbl-cap: "Fit of the measurement models (unweighted). Teacher models have no degrees of freedom, so their fit is perfect by construction."
+cfa_fit %>%
+  transmute(Model = name_model(model), N = big(n), df, CFI = fmt_num(cfi, 3),
+            RMSEA = fmt_num(rmsea, 3), SRMR = fmt_num(srmr, 3)) %>%
+  kable(align = "lrrrrr")
+```
+
+**Do the factors work the same way in each group?** Mostly. Holding loadings equal across Asian, Black, and Hispanic
+students barely changed fit for three of the four models. The exception was the science teacher
+factor, where CFI fell by
+`r fmt_std(-invariance$delta_cfi[invariance$model == "teacher_science" & invariance$step == "metric"])`,
+more than the .01 often used as a cutoff, so group comparisons that involve it are less certain. Intercepts were not equal
+for most models, which means average factor scores should not be compared across groups. The path
+comparisons below do not rely on them. @tbl-invariance in the appendix has the full tests.
+
+### Is a match associated with GPA?
+
+There was no sign of a benefit. In the fully adjusted, survey-weighted regressions,
+matched students' GPAs were lower than those of similar unmatched students in both
+math (`r stat(reg("math", "full"))`) and science (`r stat(reg("sci", "full"))`). GPA has a standard
+deviation of about one point, so these are also roughly the differences in standard
+deviations.
+
+```{r}
+#| label: fig-controls
+#| fig-cap: "Association between a same-race teacher and GPA as controls are added. Lines are 95% confidence intervals."
+#| fig-alt: "Dot plot of match estimates for math and science under four sets of controls. All estimates are below zero. Unweighted estimates move toward zero once student race is controlled; weighted estimates change little."
+#| fig-width: 8.5
+#| fig-height: 4
+steps <- c(none = "No controls", race = "Student race or ethnicity",
+           other = "Other covariates only", full = "All covariates")
+regression %>%
+  filter(model %in% names(steps), term == "match") %>%
+  mutate(label = factor(steps[model], rev(steps))) %>%
+  plot_estimates()
+```
+
+The size of the difference depends on the model (@fig-controls). Without weights, adjusting for student race or
+ethnicity shrinks the gap by more than a third in math and more than half in science,
+because groups with more matches have lower average GPAs. What remains is
+`r fmt_num(reg("math", "full", "unweighted")$est)` in math (*p* = `r fmt_p(reg("math", "full", "unweighted")$p)`)
+and `r fmt_num(reg("sci", "full", "unweighted")$est)` in science (*p* = `r fmt_p(reg("sci", "full", "unweighted")$p)`).
+The weighted estimates change much less with the same adjustment. The sign is consistent across
+specifications, but the magnitude is not, and the math result is close to the
+conventional threshold for statistical significance.
+
+**Teachers of color from another group.** Comparing three groups of students instead of two gives a
+similar picture. Relative to students with a White teacher, those with a same-race teacher had
+lower weighted GPAs in math (`r stat(reg("math", "partial"))`) and science
+(`r stat(reg("sci", "partial"))`). Estimates for students taught by a teacher of color from
+another group were also negative but not statistically significant (math:
+`r stat(reg("math", "partial", term = "partial"))`; science:
+`r stat(reg("sci", "partial", term = "partial"))`).
+
+### Do teacher or student factors explain it?
+
+The structural models put the total effects where the regressions did, and they do not
+support either pathway (@fig-structural and @tbl-paths). None of the six indirect effects was statistically
+significant, with or without weights, and the weighted ones were all smaller than 0.06 grade points.
+
+```{r}
+#| label: fig-structural
+#| fig-cap: "Structural models with standardized coefficients, survey-weighted. Solid blue paths are statistically significant (* p < .05, ** p < .01). Covariates, indicators, and the correlation between perceptions and engagement are not shown. The two paths into science GPA from the student factors, and that model's direct path, are too imprecise to interpret."
+#| fig-alt: "Four path diagrams, for teacher and student factors in math and science. No path from same-race teacher to a mediator is significant. Direct paths to GPA are negative and significant in the two teacher models. Perceptions predicts math GPA."
+#| fig-width: 9
+#| fig-height: 6.2
+plot_structural()
+```
+
+**Teacher factors.** A match was not significantly associated with teacher factors in math
+(`r stat(path("teacher_math", "a1"))`) or science (`r stat(path("teacher_science", "a1"))`).
+Teacher factors in turn had a small positive association with GPA that was statistically significant only
+without weights (math: `r stat(path("teacher_math", "b1", "unweighted"))`; science:
+`r stat(path("teacher_science", "b1", "unweighted"))`).
+
+**Student factors.** Matched and unmatched students did not differ significantly in their perceptions of the
+subject or their engagement. Those factors do matter for grades. In math, students with more positive perceptions
+had higher GPAs (`r stat(path("student_math", "b1"))`). In science, engagement was linked to
+GPA in the unweighted model (`r stat(path("student_science", "b2", "unweighted"))`).
+
+One model needs caution. In the weighted science model, the standard errors for the two paths from
+the student factors to GPA are very large. The two factors are strongly correlated there, and engagement is
+weakly measured, so the model cannot reliably separate them. I do not interpret those paths or
+the direct effect in that model. The total effect does not depend on that split.
+
+Fit was mixed. RMSEA and SRMR met the guidelines for every model, but CFI ranged from
+`r fmt_num(min(fit$cfi), 2)` to `r fmt_num(max(fit$cfi), 2)`, and most models fell below .95 (@tbl-fit).
+
+```{r}
+#| label: tbl-paths
+#| tbl-cap: "Structural paths, survey-weighted. Estimates are unstandardized, with GPA in grade points; the standardized column is in standard deviations."
+param_names <- c(a1 = "a", a2 = "a", b1 = "b", b2 = "b")
+mediator <- function(model, param) {
+  case_when(startsWith(model, "teacher") ~ "teacher factors",
+            grepl("1$|perceptions", param) ~ "perceptions",
+            TRUE ~ "engagement")
+}
+sem %>%
+  filter(version == "weighted") %>%
+  mutate(med = mediator(model, param),
+         Path = case_when(param == "total" ~ "Total effect",
+                          param == "direct" ~ "Direct effect",
+                          startsWith(param, "ind") ~ paste("Indirect through", med),
+                          startsWith(param, "a") ~ paste("Match to", med, "(a)"),
+                          TRUE ~ paste0(toupper(substr(med, 1, 1)), substring(med, 2),
+                                        " to GPA (b)")),
+         order = match(substr(param, 1, 3), c("a1", "a2", "b1", "b2", "ind", "dir", "tot")),
+         Model = name_model(model)) %>%
+  arrange(Model, order) %>%
+  group_by(Model) %>%
+  mutate(name = ifelse(row_number() == 1, as.character(Model), "")) %>%
+  ungroup() %>%
+  transmute(Model = name, Path, Estimate = fmt_num(est), SE = fmt_num(se),
+            Standardized = fmt_num(std), p = fmt_p(p)) %>%
+  kable(align = "llrrrr")
 ```
 
 ### Does it differ by student group?
 
-Wald tests of whether all match and mediator paths can be treated as equal
-across Asian, Black and Hispanic students (unweighted, exploratory).
+Estimates within each group are imprecise, because few students had a match:
+`r min(tapply(sample$sci_match, sample$race, sum))` to `r max(tapply(sample$sci_match, sample$race, sum))`
+per group in science and
+`r min(tapply(sample$math_match, sample$race, sum))` to `r max(tapply(sample$math_match, sample$race, sum))`
+in math. @fig-groups shows that
+most intervals include zero. The clearest exceptions are Black students in science in the
+weighted model (`r stat(reg("sci", "Black"))`) and Hispanic students in math in the unweighted
+model (`r stat(reg("math", "Hispanic", "unweighted"))`). Neither is statistically significant in both versions, and with twelve estimates in the
+figure, one could easily stand out by chance.
 
 ```{r}
-moderation |>
-  filter(paths == "all") |>
-  transmute(Model = name_model(model), `Chi-square` = chisq, df, p = fmt_p(p)) |>
-  kable(digits = 2)
+#| label: fig-groups
+#| fig-cap: "Association between a same-race teacher and GPA within each student group, with all covariates. Lines are 95% confidence intervals."
+#| fig-alt: "Dot plot of match estimates for Asian, Black and Hispanic students in math and science. Most intervals cross zero and are widest for Asian students."
+#| fig-width: 8.5
+#| fig-height: 3.6
+regression %>%
+  filter(model %in% c("Asian", "Black", "Hispanic")) %>%
+  mutate(label = factor(model, c("Hispanic", "Black", "Asian"))) %>%
+  plot_estimates()
 ```
 
-## Measurement
-
-Unweighted. The teacher factor has three indicators, so its fit is perfect by
-construction and only its loadings are informative.
+The multigroup models agree. In none of the four could I reject the hypothesis that all match and
+mediator paths were equal across groups (@tbl-moderation). Taken one path at a time, only
+the path from match to teacher factors in math fell below .05
+(*p* = `r fmt_p(moderation$p[moderation$model == "teacher_math" & moderation$paths == "a1"])`),
+out of `r sum(moderation$paths != "all")` such tests. With so few matched students, these tests could
+miss real differences.
 
 ```{r}
-loadings |>
-  transmute(Model = name_model(model), Factor = factor, Indicator = indicator, Loading = loading) |>
-  kable(digits = 2)
+#| label: tbl-moderation
+#| tbl-cap: "Tests of whether all match and mediator paths are equal across student groups (unweighted)"
+moderation %>%
+  filter(paths == "all") %>%
+  transmute(Model = name_model(model), `Wald chi-square` = fmt_num(chisq), df, p = fmt_p(p)) %>%
+  kable(align = "lrrr")
+```
+
+## Discussion
+
+I expected students of color to earn higher math and science grades after a ninth-grade year with a
+same-race teacher in the subject. They did not. The association was negative, modest, and
+sensitive to modeling choices, and neither teacher nor student factors accounted for it.
+
+**This does not show that same-race teachers lower grades.** Studies that can rule out
+sorting mostly find benefits or no effect. The most relevant one compares students within the same
+course, year, and school and finds that same-race teachers *improve* Black and Hispanic
+high school students' course performance [@delhommer2022]. I cannot make that comparison, because the public-use file
+does not identify schools. If teachers of color more often work in schools with fewer resources,
+or are assigned to lower-track classes, matched students would have lower GPAs for reasons that have nothing
+to do with their teacher. A gap between this estimate and the within-school one is
+what that kind of sorting would produce.
+
+**Grades are also not the same as learning.** Teachers grade differently, and tougher grading can go
+with more learning [@gershenson2020]. A lower GPA could
+partly reflect higher standards or harder courses.
+
+**The mediators may be the wrong ones, or measured at the wrong distance.** The teacher scales
+describe the school's teachers as a group, while the theory concerns
+how one teacher sees and treats one student. Studies that observe classrooms
+[@battey2018] or ask about closeness [@rasheed2020] get nearer to that. Being
+matched was also not associated with how students saw the subject or
+how engaged they were.
+
+**What did relate to grades was largely separate from the match.** Students who saw math as interesting,
+useful, and part of who they are had higher math grades, whoever taught them. That is consistent with
+the dissertation's conclusion that student experience of school matters regardless of the
+teacher's race or ethnicity. These are also correlations, since good grades can improve how students
+see a subject.
+
+### Limitations
+
+- **No random assignment.** Unmeasured differences between schools, classrooms, and students
+  could explain the results.
+- **One year of matching, four years of grades.** Teachers were surveyed only in ninth grade.
+  Students counted as unmatched may have had a same-race teacher later, which would tend to blur
+  any difference.
+- **Weak measurement of engagement.** Its composite reliability is below .50 in both subjects
+  (@tbl-loadings), so a small pathway through engagement would be hard to detect.
+- **Timing of the mediators.** Match and mediators were measured in the same term, so the order
+  the model assumes cannot be tested.
+- **Few matched students.** Confidence intervals are wide, especially within groups and for Asian students.
+- **Clustering.** School identifiers are suppressed. The replicate weights reflect the sample design, but
+  the unweighted standard errors ignore that students share schools and are probably too small.
+- **Missing covariates.** Dropping students with missing covariates removes about 7 percent of the sample.
+- **Broad categories.** "Asian" and "Hispanic" each cover many
+  communities, and a match on these labels may not mean a shared culture or language.
+
+### Implications
+
+For research, the next step is a design that compares students within schools, using the
+restricted-use HSLS:09 file or state administrative data, with measures of how
+particular teachers and students see each other.
+
+For practice, these results are not a reason to slow efforts to diversify
+the teaching workforce, which rest on stronger evidence and on
+aims broader than grades. They do caution against expecting a match in one year to raise grades by itself.
+
+## Conclusion
+
+In national data, Asian, Black, and Hispanic ninth graders with a same-race math or science teacher
+did not earn higher grades in that subject over high school. If anything, their grades were slightly lower, for
+reasons these data cannot settle. The expected pathways, teachers' beliefs and students' engagement, did not explain
+the pattern. Whether a match helps in high school STEM is best answered by studies that can compare students
+within the same school.
+
+## References {.unnumbered}
+
+::: {#refs}
+:::
+
+## Appendix {.unnumbered}
+
+### What changed from the dissertation {.unnumbered #sec-changes}
+
+This article asks the same questions of the same data as Study 1 of the dissertation, with these changes:
+
+- **Survey weights** are now used for the main estimates, with replicate-weight standard errors.
+- **Student race or ethnicity** is now a covariate in the structural models. In the dissertation it was
+  in the regressions but not in the structural models.
+- **Covariates** now have their own coefficients in each equation, instead of being held equal across
+  the GPA and mediator equations, and the models have fewer correlated errors.
+- **Student age** has been recalculated from birth dates.
+
+The dissertation also found no benefit of a match and no
+indirect effects. The main difference is that the
+path from teacher factors to GPA, which was large in the dissertation, is small here.
+
+### Additional tables {.unnumbered}
+
+```{r}
+#| label: tbl-fit
+#| tbl-cap: "Fit of the structural models"
+fit %>%
+  transmute(Model = name_model(model), Version = version_names[version], N = big(n),
+            CFI = fmt_num(cfi, 3), RMSEA = fmt_num(rmsea, 3), SRMR = fmt_num(srmr, 3)) %>%
+  kable(align = "llrrrr")
 ```
 
 ```{r}
-invariance |>
-  transmute(Model = name_model(model), Step = step, CFI = cfi,
-            `Change in CFI` = ifelse(is.na(delta_cfi), "", sprintf("%.3f", delta_cfi)),
-            RMSEA = rmsea, p = ifelse(is.na(p), "", fmt_p(p))) |>
-  kable(digits = 3, caption = "Invariance across student groups")
+#| label: tbl-invariance
+#| tbl-cap: "Measurement invariance across student groups (unweighted)"
+steps <- c(configural = "Same structure", metric = "+ equal loadings",
+           scalar = "+ equal intercepts")
+invariance %>%
+  transmute(Model = name_model(model), Step = steps[step], CFI = fmt_num(cfi, 3),
+            `Change in CFI` = ifelse(is.na(delta_cfi), "", fmt_num(delta_cfi, 3)),
+            RMSEA = fmt_num(rmsea, 3), p = ifelse(is.na(p), "", fmt_p(p))) %>%
+  kable(align = "llrrrr")
 ```
 
-A drop in CFI of more than about 0.01 suggests the measure works differently
-across groups. The group comparisons above need equal loadings (the metric
-step), not equal intercepts.
+```{r}
+#| label: tbl-regression
+#| tbl-cap: "Regression estimates of the association between a same-race teacher and GPA"
+labels <- c(none = "No controls", race = "Student race or ethnicity",
+            other = "Other covariates only", full = "All covariates",
+            Asian = "Asian students", Black = "Black students", Hispanic = "Hispanic students")
+regression %>%
+  filter(model %in% names(labels)) %>%
+  mutate(cell = sprintf("%s (%s)%s", fmt_num(est), fmt_num(se),
+                        ifelse(p < .01, "**", ifelse(p < .05, "*", ""))),
+         column = paste0(name_subject(subject), ", ", version)) %>%
+  select(model, column, cell) %>%
+  pivot_wider(names_from = column, values_from = cell) %>%
+  mutate(model = labels[model]) %>%
+  rename(` ` = model) %>%
+  kable(align = "lrrrr")
+```
 
-## Methods and limits
-
-- **Weights.** NCES longitudinal weights for students with a responding math or
-  science teacher. Standard errors come from 200 balanced repeated replication
-  weights. At least `r min(sem$replicates, na.rm = TRUE)` of the 200 converged
-  for every model.
-- **Unstable estimates.** In the weighted student-factor model for science, the
-  standard errors for the paths from perceptions and engagement to GPA are very
-  large, so those paths and the direct effect should not be interpreted. The
-  total effect is not affected.
-- **Missing data.** Full information maximum likelihood for the mediator
-  indicators. Students missing a covariate are dropped.
-- **Not causal.** Students are not randomly assigned to teachers, so unmeasured
-  differences between classrooms and schools may explain the association.
-- **Timing.** Mediators are measured in 9th grade along with the teacher match.
-  GPA covers all of high school, so later teachers are not observed.
-- **Clustering.** School IDs are suppressed in the public file. The unweighted
-  standard errors ignore that students share schools.
+Standard errors in parentheses. \* *p* < .05, \*\* *p* < .01. The models for each student group include all covariates.

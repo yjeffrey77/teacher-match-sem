@@ -65,7 +65,7 @@ moderation <- bind_rows(lapply(setNames(nm = model_info$model), function(model) 
   labels <- c("direct", paste0("a", 1:k), paste0("b", 1:k))
 
   #Drop the := lines, and give each group its own labels for the tested paths
-  syntax <- gsub("[^\n]*:=[^\n]*", "", build_sem(model))
+  syntax <- gsub("[^\n]*:=[^\n]*", "", build_sem(model, pooled = FALSE))
   free <- syntax
   for (l in labels) {
     free <- gsub(paste0("\\b", l, "\\*"),
