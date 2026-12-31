@@ -1,13 +1,16 @@
 ---
-title: "Do same-race teachers raise math and science grades?"
-subtitle: "Executive summary"
-author: "Jeffrey Yo, PhD"
+title: "Do Same-Race Teachers Raise Math and Science Grades?"
+subtitle: "Executive Summary of *Do same-race teachers matter for high school STEM grades?*"
+author: "Jeffrey Yo, Ph.D."
 date: "2026-12-30"
 date-format: "MMMM YYYY"
+lang: en
 format:
   html:
+    theme: [cosmo, styles.scss]
     toc: false
     embed-resources: true
+    fig-cap-location: top
 execute:
   echo: false
   warning: false
@@ -21,19 +24,26 @@ sample <- readRDS(file.path("data", "analytic.rds"))
 lower <- function(subject) fmt_num(-reg(subject, "full")$est)
 ```
 
-**The short answer: not in these data.** Asian, Black, and Hispanic students who had a
-same-race math or science teacher in ninth grade finished high school with slightly *lower*
-grades in that subject than similar students who did not. The study cannot say
-that the teachers caused the difference.
+::: top-link
+[Read the full technical report](index.html) or [download this summary as a PDF](same-race-teachers-stem-grades-summary.pdf).
+:::
 
-## Why it matters
+::: summary
+## Executive Summary
+
+**Not in these data.** Asian, Black, and Hispanic students who had a same-race math or science
+teacher in ninth grade finished high school with slightly *lower* grades in that subject than
+similar students who did not. The study cannot say that the teachers caused the difference.
+:::
+
+## Introduction
 
 Black and Hispanic students are underrepresented in science and math careers, and most
 students of color are taught by White teachers. Studies in elementary schools suggest a same-race teacher
 can help. Far fewer have looked at high school math and science, or at
 *why* a match would help.
 
-## What I did
+## Methods
 
 I followed `r format(nrow(sample), big.mark = ",")` students from a national survey that
 began in 2009, comparing the math and science grades of those who did and did not
@@ -41,18 +51,22 @@ have a same-race teacher in ninth grade. The comparison accounts for students'
 race or ethnicity, family background, language, age, and school location, and for teachers'
 training and experience.
 
-## What I found
+## Results
 
 ```{r}
+#| label: fig-gap
+#| fig-cap: "Difference in high school GPA for students with a same-race teacher"
 #| fig-alt: "Chart of the GPA difference for students with a same-race teacher. Both math and science estimates are below zero."
 #| fig-width: 7
 #| fig-height: 2.2
+#| fig-dpi: 250
+#| out-width: "100%"
 regression %>%
   filter(model == "full", term == "match", version == "weighted") %>%
   mutate(subject = factor(subject_names[subject], c("Science", "Math"))) %>%
   ggplot(aes(est, subject)) +
   geom_vline(xintercept = 0, colour = "grey55") +
-  geom_pointrange(aes(xmin = est - 1.96 * se, xmax = est + 1.96 * se), colour = "#1F5FA8") +
+  geom_pointrange(aes(xmin = est - 1.96 * se, xmax = est + 1.96 * se), colour = "#263445") +
   geom_text(aes(label = fmt_num(est)), nudge_y = 0.27, size = 4) +
   annotate("text", x = 0.01, y = 2.45, label = "No difference", hjust = 0, size = 3.5,
            colour = "grey35") +
@@ -61,17 +75,20 @@ regression %>%
   theme_report()
 ```
 
-- **No benefit to grades.** Students with a same-race teacher had GPAs `r lower("math")` points
-  lower in math and `r lower("sci")` lower in science.
-- **The size is uncertain.** Without survey weights the gaps are smaller
-  (`r fmt_num(-reg("math", "full", "unweighted")$est)` and
-  `r fmt_num(-reg("sci", "full", "unweighted")$est)`), and the one in science could be chance.
-- **The expected reasons did not explain it.** Teachers' expectations and confidence, and
-  students' interest and engagement, did not account for the difference.
-- **No clear differences between student groups,** but few students in each group had a match,
-  so real differences could be missed.
+**No benefit to grades.** Students with a same-race teacher had GPAs `r lower("math")` points
+lower in math and `r lower("sci")` lower in science.
 
-## How to read this
+**The size is uncertain.** Without survey weights the gaps are smaller
+(`r fmt_num(-reg("math", "full", "unweighted")$est)` and
+`r fmt_num(-reg("sci", "full", "unweighted")$est)`), and the one in science could be chance.
+
+**The expected reasons did not explain it.** Teachers' expectations and confidence, and
+students' interest and engagement, did not account for the difference.
+
+**There were no clear differences between student groups.** Few students in each group had a match,
+so real differences could be missed.
+
+## Discussion
 
 **Do not conclude that same-race teachers hurt students.** Students are not randomly assigned to
 teachers, and the public data do not identify schools. If teachers of color more often work in
@@ -80,12 +97,29 @@ reasons. A Texas study that compared students *within the same school and course
 found that same-race teachers improved Black and Hispanic high school students'
 performance ([Delhommer, 2022](https://doi.org/10.1016/j.econedurev.2021.102222)).
 
-## What it suggests
-
 - **For schools and districts:** these results are not a reason to slow teacher
   diversity efforts, but one year with a same-race teacher should not be
   expected to raise grades by itself.
 - **For researchers:** compare students within the same schools, and measure how
   particular teachers and students see each other.
 
-[Read the full article](index.html) · [See the code](https://github.com/yjeffrey77/teacher-match-sem)
+## Limitations
+
+- **The results show associations, not causes.** Students were not randomly assigned to teachers, and
+  the comparison can only account for what the survey measured.
+- **Schools are not identified in the public data.** Students in different kinds of schools are being compared.
+- **Some measures are weak.** Student engagement in particular was measured imprecisely, so a small
+  role for it could be missed.
+
+## Technical Report
+
+The [full technical report](https://yjeffrey77.github.io/teacher-match-sem/) covers everything behind this summary. These links go straight to each part:
+
+- [Introduction](https://yjeffrey77.github.io/teacher-match-sem/#introduction): the problem and what this study adds
+- [Background](https://yjeffrey77.github.io/teacher-match-sem/#background): earlier research and the research questions
+- [Data and methods](https://yjeffrey77.github.io/teacher-match-sem/#data-and-methods): sample, measures, and models
+- [Results](https://yjeffrey77.github.io/teacher-match-sem/#results): all tables and figures
+- [Discussion](https://yjeffrey77.github.io/teacher-match-sem/#discussion): what the findings mean, limitations, and implications
+- [Appendix](https://yjeffrey77.github.io/teacher-match-sem/#appendix): changes from the dissertation and more tables
+
+The [code](https://github.com/yjeffrey77/teacher-match-sem) is also public.

@@ -85,7 +85,7 @@ stat <- function(row) {
 ## Part 3 - Charts
 ## -----------------------------------------------------------------------------
 
-version_colors <- c("Survey-weighted" = "#1F5FA8", "Unweighted" = "#7B8794")
+version_colors <- c("Survey-weighted" = "#263445", "Unweighted" = "#8fa3ba")
 version_shapes <- c("Survey-weighted" = 16, "Unweighted" = 15)
 
 theme_report <- function() {

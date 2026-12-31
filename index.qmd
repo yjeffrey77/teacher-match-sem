@@ -1,19 +1,20 @@
 ---
 title: "Do same-race teachers matter for high school STEM grades?"
 subtitle: "Teacher factors, student factors, and the math and science GPAs of Asian, Black, and Hispanic students"
-author: "Jeffrey Yo, PhD"
+author: "Jeffrey Yo, Ph.D."
 date: "2026-12-30"
 date-format: "MMMM YYYY"
+lang: en
 bibliography: references.bib
 csl: apa.csl
 link-citations: true
 format:
   html:
+    theme: [cosmo, styles.scss]
     toc: true
-    toc-depth: 3
-    number-sections: true
+    toc-depth: 2
     embed-resources: true
-    code-fold: true
+    fig-cap-location: top
     tbl-cap-location: top
     html-math-method: mathml
 execute:
@@ -33,12 +34,12 @@ big <- function(x) format(x, big.mark = ",")
 min_reps <- min(sem$replicates, na.rm = TRUE)
 ```
 
-::: {.callout-note appearance="simple"}
-Short on time? Read the [summary](summary.html). The code is on
-[GitHub](https://github.com/yjeffrey77/teacher-match-sem).
+::: top-link
+Short on time? [Read the executive summary](summary.html) or [download this article as a PDF](same-race-teachers-stem-grades.pdf).
 :::
 
-## Abstract {.unnumbered}
+::: summary
+## Abstract
 
 Research in elementary schools often finds that students of color do better with a
 teacher of the same race or ethnicity. Less is known about high school math and
@@ -56,6 +57,7 @@ statistically significant, and there was no clear evidence that the paths differ
 group. Because students were not randomly assigned to teachers and the public data
 do not identify schools, these associations may reflect where teachers of color work
 rather than what they do for students.
+:::
 
 ## Introduction
 
@@ -157,7 +159,7 @@ ggplot() +
                arrow = arrow(length = unit(0.2, "cm"), type = "closed")) +
   geom_rect(data = boxes, aes(xmin = x - width / 2, xmax = x + width / 2,
                               ymin = y - height / 2, ymax = y + height / 2),
-            fill = "#EEF3F9", colour = "#1F5FA8") +
+            fill = fill_color, colour = line_color) +
   geom_text(data = boxes, aes(x, y, label = label), size = 3.5, lineheight = 1) +
   geom_text(data = path_labels, aes(x, y, label = label), size = 3.6,
             fontface = "italic", colour = "grey25") +
@@ -463,7 +465,7 @@ significant, with or without weights, and the weighted ones were all smaller tha
 
 ```{r}
 #| label: fig-structural
-#| fig-cap: "Structural models with standardized coefficients, survey-weighted. Solid blue paths are statistically significant (* p < .05, ** p < .01). Covariates, indicators, and the correlation between perceptions and engagement are not shown. The two paths into science GPA from the student factors, and that model's direct path, are too imprecise to interpret."
+#| fig-cap: "Structural models with standardized coefficients, survey-weighted. Solid dark paths are statistically significant (* p < .05, ** p < .01). Covariates, indicators, and the correlation between perceptions and engagement are not shown. The two paths into science GPA from the student factors, and that model's direct path, are too imprecise to interpret."
 #| fig-alt: "Four path diagrams, for teacher and student factors in math and science. No path from same-race teacher to a mediator is significant. Direct paths to GPA are negative and significant in the two teacher models. Perceptions predicts math GPA."
 #| fig-width: 9
 #| fig-height: 6.2
@@ -626,14 +628,14 @@ reasons these data cannot settle. The expected pathways, teachers' beliefs and s
 the pattern. Whether a match helps in high school STEM is best answered by studies that can compare students
 within the same school.
 
-## References {.unnumbered}
+## References
 
 ::: {#refs}
 :::
 
-## Appendix {.unnumbered}
+## Appendix {.appendix-start}
 
-### What changed from the dissertation {.unnumbered #sec-changes}
+### What changed from the dissertation {#sec-changes}
 
 This article asks the same questions of the same data as Study 1 of the dissertation, with these changes:
 
@@ -648,7 +650,7 @@ The dissertation also found no benefit of a match and no
 indirect effects. The main difference is that the
 path from teacher factors to GPA, which was large in the dissertation, is small here.
 
-### Additional tables {.unnumbered}
+### Additional tables
 
 ```{r}
 #| label: tbl-fit

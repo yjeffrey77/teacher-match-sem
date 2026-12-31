@@ -17,9 +17,9 @@
 ## Part 1 - Drawing Helpers
 ## -----------------------------------------------------------------------------
 
-line_color <- "#1F5FA8"
-quiet_color <- "#7B8794"
-fill_color <- "#EEF3F9"
+line_color <- "#263445"
+quiet_color <- "#8fa3ba"
+fill_color <- "#eff2f5"
 
 indicator_names <- c(expect = "Expectations", efficacy = "Self-efficacy",
                      respons = "Collective responsibility", identity = "Identity",

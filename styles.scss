@@ -1,0 +1,66 @@
+/*-- scss:defaults --*/
+//same colors and font as yjeffrey77.github.io
+$main: #263445;
+$soft: #8fa3ba;
+$accent: #ff8f5e;
+$ink: #14161f;
+$quiet: #555b6e;
+$rule: #dfe2ea;
+$primary: $main;
+$body-color: $ink;
+$link-color: $main;
+$font-family-sans-serif: "Figtree", "Segoe UI", Arial, sans-serif;
+$headings-font-weight: 750;
+$font-size-root: 17px;
+
+/*-- scss:rules --*/
+@font-face {
+  font-family: "Figtree";
+  src: url("fonts/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+}
+
+#title-block-header { border-top: 10px solid $main; padding-top: 1.6rem; margin-bottom: 2rem; }
+#title-block-header h1.title { font-size: 2.5rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+#title-block-header .subtitle { font-size: 1.2rem; color: $quiet; }
+h2 { font-size: 1.7rem; border-bottom: 2px solid $ink !important; padding-bottom: .3rem; margin-top: 3rem; }
+h3 { font-size: 1.25rem; margin-top: 2rem; }
+h4 { font-size: 1.02rem; font-weight: 700; margin-top: 1.4rem; }
+
+.summary { background: rgba($soft, .14); border-left: 6px solid $accent; padding: 1.2rem 1.5rem .5rem; margin-bottom: 2rem; }
+.summary h2 { margin-top: 0; border: 0 !important; padding: 0; font-size: 1.4rem; }
+
+table { font-size: .84rem; font-variant-numeric: tabular-nums; }
+table caption, .quarto-float-caption, figcaption { color: $ink !important; font-size: .9rem !important; font-weight: 600; text-align: left; }
+table thead th { border-bottom: 2px solid $main !important; vertical-align: bottom; }
+.table > :not(caption) > * > * { padding: .28rem .5rem; }
+table caption, .quarto-float-tbl figcaption { text-align: left !important; }
+code { color: $ink !important; background: none !important; padding: 0 !important; }
+.note { font-size: .82rem; color: $quiet; margin-top: -.4rem; margin-bottom: 1.8rem; }
+#refs { font-size: .9rem; }
+
+//the PDF is this same page printed by Edge or Chrome (see render_report.sh)
+@page {
+  size: letter;
+  margin: .85in .9in .85in;
+  @bottom-left { content: "Jeffrey Yo · Same-Race Teachers and High School STEM Grades"; font: 8pt Figtree, Arial, sans-serif; color: $quiet; }
+  @bottom-right { content: counter(page); font: 8pt Figtree, Arial, sans-serif; color: $quiet; }
+}
+@media print {
+  html { font-size: 10.4pt; }
+  body { font-size: 10.4pt; }
+  #TOC, #quarto-margin-sidebar, .quarto-alternate-formats, .top-link { display: none !important; }
+  #quarto-content, .page-columns, main.content { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; width: 100% !important; }
+  h2, h3, h4 { break-after: avoid; break-inside: avoid; }
+  // reserve room under a heading, so it never sits alone at the foot of a page
+  h3::after { content: ""; display: block; height: 5rem; margin-bottom: -5rem; }
+  h2 { margin-top: 1.6rem; font-size: 1.45rem; }
+  h3 { margin-top: 1.2rem; font-size: 1.12rem; }
+  figure, .quarto-float, tr, .summary, mjx-container, math { break-inside: avoid; }
+  thead { display: table-header-group; }
+  p, li { orphans: 3; widows: 3; }
+  table { font-size: .76rem; }
+  .table > :not(caption) > * > * { padding: .16rem .35rem; }
+  .appendix-start { break-before: page; }
+  a { text-decoration: none; }
+}
