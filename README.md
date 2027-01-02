@@ -89,7 +89,7 @@ The data come from the National Center for Education Statistics and are not stor
 
 ## Background
 
-This project updates and rebuilds Study 1 of my 2024 UCLA dissertation so that it runs from public data. The article's [appendix](https://yjeffrey77.github.io/teacher-match-sem/#appendix) lists what changed.
+This project updates and rebuilds Study 1 of my 2024 UCLA dissertation so that it runs from public data.
 
 ---
 

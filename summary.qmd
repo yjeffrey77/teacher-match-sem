@@ -27,7 +27,7 @@ lower <- function(subject) fmt_num(-reg(subject, "full")$est)
 ::: top-link
 [← Back to research](https://yjeffrey77.github.io/research.html)
 
-[Read the full technical report](index.html) or [download this summary as a PDF](same-race-teachers-stem-grades-summary.pdf).
+[Read the full technical report](index.html) or [download this summary as a PDF](same-race-teachers-stem-grades-summary.pdf){target="_blank" rel="noopener"}.
 :::
 
 ::: summary
@@ -132,6 +132,6 @@ The [full technical report](https://yjeffrey77.github.io/teacher-match-sem/) cov
 - [Data and methods](https://yjeffrey77.github.io/teacher-match-sem/#data-and-methods): sample, measures, and models
 - [Results](https://yjeffrey77.github.io/teacher-match-sem/#results): all tables and figures
 - [Discussion](https://yjeffrey77.github.io/teacher-match-sem/#discussion): what the findings mean, limitations, and implications
-- [Appendix](https://yjeffrey77.github.io/teacher-match-sem/#appendix): changes from the dissertation and more tables
+- [Appendix](https://yjeffrey77.github.io/teacher-match-sem/#appendix): code and more tables
 
-The [code](https://github.com/yjeffrey77/teacher-match-sem) is also public.
+The [[code]{.underline}](https://github.com/yjeffrey77/teacher-match-sem) is also public.

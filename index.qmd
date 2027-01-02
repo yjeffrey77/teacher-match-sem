@@ -37,7 +37,7 @@ min_reps <- min(sem$replicates, na.rm = TRUE)
 ::: top-link
 [← Back to research](https://yjeffrey77.github.io/research.html)
 
-Short on time? [Read the executive summary](summary.html) or [download this article as a PDF](same-race-teachers-stem-grades.pdf).
+Short on time? [Read the executive summary](summary.html) or [download this article as a PDF](same-race-teachers-stem-grades.pdf){target="_blank" rel="noopener"}.
 :::
 
 ::: summary
@@ -79,7 +79,7 @@ This article takes up those gaps. It asks whether a same-race math or science te
 ninth grade is associated with the high school math and science GPAs of students of color,
 and it tests two explanations: that matched teachers bring different beliefs and
 expectations, or that students respond differently to them. It revisits and updates
-Study 1 of my dissertation [@yo2024]; the [appendix](#sec-changes) lists what changed.
+Study 1 of my dissertation [@yo2024].
 
 ## Background
 
@@ -637,20 +637,9 @@ within the same school.
 
 ## Appendix {.appendix-start}
 
-### What changed from the dissertation {#sec-changes}
+### Code
 
-This article asks the same questions of the same data as Study 1 of the dissertation, with these changes:
-
-- **Survey weights** are now used for the main estimates, with replicate-weight standard errors.
-- **Student race or ethnicity** is now a covariate in the structural models. In the dissertation it was
-  in the regressions but not in the structural models.
-- **Covariates** now have their own coefficients in each equation, instead of being held equal across
-  the GPA and mediator equations, and the models have fewer correlated errors.
-- **Student age** has been recalculated from birth dates.
-
-The dissertation also found no benefit of a match and no
-indirect effects. The main difference is that the
-path from teacher factors to GPA, which was large in the dissertation, is small here.
+The [[code]{.underline}](https://github.com/yjeffrey77/teacher-match-sem) for this study is public on GitHub.
 
 ### Additional tables
 
