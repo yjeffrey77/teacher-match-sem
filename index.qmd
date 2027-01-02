@@ -35,6 +35,8 @@ min_reps <- min(sem$replicates, na.rm = TRUE)
 ```
 
 ::: top-link
+[← Back to research](https://yjeffrey77.github.io/research.html)
+
 Short on time? [Read the executive summary](summary.html) or [download this article as a PDF](same-race-teachers-stem-grades.pdf).
 :::
 
