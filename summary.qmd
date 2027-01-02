@@ -25,6 +25,8 @@ lower <- function(subject) fmt_num(-reg(subject, "full")$est)
 ```
 
 ::: top-link
+[← Back to research](https://yjeffrey77.github.io/research.html)
+
 [Read the full technical report](index.html) or [download this summary as a PDF](same-race-teachers-stem-grades-summary.pdf).
 :::
 
@@ -45,11 +47,21 @@ can help. Far fewer have looked at high school math and science, or at
 
 ## Methods
 
-I followed `r format(nrow(sample), big.mark = ",")` students from a national survey that
-began in 2009, comparing the math and science grades of those who did and did not
-have a same-race teacher in ninth grade. The comparison accounts for students'
-race or ethnicity, family background, language, age, and school location, and for teachers'
-training and experience.
+I used the public-use file of the High School Longitudinal Study of 2009 (HSLS:09), a national
+study by the National Center for Education Statistics. It surveyed more than 20,000 ninth graders
+and their math and science teachers in fall 2009, then collected their high school transcripts.
+I kept `r format(nrow(sample), big.mark = ",")` Asian, Black, and Hispanic students who had math and science
+GPAs and whose teachers reported their race.
+
+I first compared the GPAs of students who did and didn't have a same-race teacher, using
+regressions weighted with the survey's weights so the results reflect these students nationally.
+These adjust for students' race or ethnicity, family background, home language, age, and school
+location, and for teachers' training and experience.
+
+To test why a gap might appear, I used confirmatory factor analysis (CFA) to build measures from
+survey questions: teachers' expectations, confidence, and sense of responsibility, and students'
+views of the subject and engagement in school. I then fit structural equation models (SEM) to
+test whether those measures explain the link between a same-race teacher and grades.
 
 ## Results
 
